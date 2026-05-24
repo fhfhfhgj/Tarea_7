@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Mi Lista de Tareas</h1>
+        
+        <!-- Formulario para agregar tareas -->
+        <form id="taskForm">
+            <input 
+                type="text" 
+                id="taskInput" 
+                placeholder="Escribe una nueva tarea..." 
+                required
+            >
+            <button type="submit">Agregar</button>
+        </form>
+
+        <!-- Lista de tareas -->
+        <ul id="taskList"></ul>
+    </div>
+    <div class="container">
+    <h1>📝 Mi Lista de Tareas</h1>
+    
+    <form id="taskForm">
+        <input 
+            type="text" 
+            id="taskInput" 
+            placeholder="Escribe una nueva tarea..." 
+            required
+        >
+        <button type="submit">Agregar</button>
+    </form>
+
+    <!-- Filtros y estadísticas -->
+    <div class="controls">
+        <div id="filterButtons">
+            <button class="filter-btn active" data-filter="all">Todas</button>
+            <button class="filter-btn" data-filter="active">Activas</button>
+            <button class="filter-btn" data-filter="completed">Completadas</button>
+        </div>
+        
+        <div class="stats">
+            <span>Tareas pendientes: <strong id="pendingCount">0</strong></span>
+            <button id="clearCompletedBtn" class="clear-btn">
+                Limpiar completadas
+            </button>
+        </div>
+    </div>
+
+    <ul id="taskList"></ul>
+    <style>
+        /* styles.css */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    width: 100%;
+    max-width: 500px;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+    font-size: 2.5em;
+}
+
+#taskForm {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+#taskInput {
+    flex: 1;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+#taskInput:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+button[type="submit"] {
+    padding: 12px 25px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.1s ease;
+}
+
+button[type="submit"]:hover {
+    background: #5a67d8;
+}
+
+button[type="submit"]:active {
+    transform: scale(0.98);
+}
+
+#taskList {
+    list-style: none;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+li:hover {
+    background: #f0f1f3;
+    transform: translateX(5px);
+}
+
+li.completed {
+    opacity: 0.7;
+    background: #e8f5e9;
+}
+
+li.completed .task-text {
+    text-decoration: line-through;
+    color: #888;
+}
+
+.task-text {
+    flex: 1;
+    font-size: 16px;
+    color: #333;
+}
+
+.button-container {
+    display: flex;
+    gap: 8px;
+}
+
+.complete-btn, .delete-btn {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.complete-btn {
+    background: #4caf50;
+    color: white;
+}
+
+.complete-btn:hover {
+    background: #45a049;
+    transform: scale(1.05);
+}
+
+.delete-btn {
+    background: #f44336;
+    color: white;
+}
+
+.delete-btn:hover {
+    background: #da190b;
+    transform: scale(1.05);
+}
+.controls {
+    margin-bottom: 20px;
+}
+
+#filterButtons {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.filter-btn {
+    padding: 8px 15px;
+    background: #f0f0f0;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+.filter-btn.active {
+    background: #667eea;
+    color: white;
+}
+
+.filter-btn:hover:not(.active) {
+    background: #e0e0e0;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.clear-btn {
+    padding: 8px 15px;
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    font-size: 14px;
+}
+
+.clear-btn:hover {
+    background: #ff5252;
+}
+    </style>
+    <script>
+        // script-mejorado.js - Versión completa con todas las mejoras
+
+const taskForm = document.querySelector('#taskForm');
+const taskInput = document.querySelector('#taskInput');
+const taskList = document.querySelector('#taskList');
+
+// Elementos adicionales para las mejoras
+const filterButtons = document.querySelector('#filterButtons');
+const clearCompletedBtn = document.querySelector('#clearCompletedBtn');
+const pendingCount = document.querySelector('#pendingCount');
+
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+let currentFilter = 'all'; // 'all', 'active', 'completed'
+
+// Inicializar la aplicación
+function init() {
+    renderAllTasks();
+    updatePendingCount();
+    setupFilterButtons();
+}
+
+// Guardar en localStorage
+function saveToLocalStorage() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+}
+
+// Agregar tarea
+taskForm.addEventListener('submit', function(event) {
+    event.preventDefault();
+    
+    const taskText = taskInput.value.trim();
+    
+    if (taskText !== '') {
+        const task = {
+            id: Date.now(),
+            text: taskText,
+            completed: false
+        };
+        
+        tasks.push(task);
+        saveToLocalStorage();
+        renderAllTasks();
+        updatePendingCount();
+        
+        taskInput.value = '';
+        taskInput.focus();
+    }
+});
+
+// Renderizar tareas según el filtro actual
+function renderAllTasks() {
+    taskList.innerHTML = '';
+    
+    let filteredTasks = tasks;
+    
+    if (currentFilter === 'active') {
+        filteredTasks = tasks.filter(task => !task.completed);
+    } else if (currentFilter === 'completed') {
+        filteredTasks = tasks.filter(task => task.completed);
+    }
+    
+    filteredTasks.forEach(task => renderTask(task));
+}
+
+// Renderizar una tarea individual
+function renderTask(task) {
+    const li = document.createElement('li');
+    li.setAttribute('data-id', task.id);
+    
+    if (task.completed) {
+        li.classList.add('completed');
+    }
+    
+    const taskSpan = document.createElement('span');
+    taskSpan.textContent = task.text;
+    taskSpan.classList.add('task-text');
+    
+    const buttonContainer = document.createElement('div');
+    buttonContainer.classList.add('button-container');
+    
+    const completeBtn = document.createElement('button');
+    completeBtn.textContent = task.completed ? '↩' : '✓';
+    completeBtn.classList.add('complete-btn');
+    completeBtn.addEventListener('click', () => toggleTask(task.id));
+    
+    const deleteBtn = document.createElement('button');
+    deleteBtn.textContent = '✕';
+    deleteBtn.classList.add('delete-btn');
+    deleteBtn.addEventListener('click', () => deleteTask(task.id));
+    
+    buttonContainer.appendChild(completeBtn);
+    buttonContainer.appendChild(deleteBtn);
+    
+    li.appendChild(taskSpan);
+    li.appendChild(buttonContainer);
+    
+    taskList.appendChild(li);
+}
+
+// Marcar/desmarcar tarea
+function toggleTask(taskId) {
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+        task.completed = !task.completed;
+        saveToLocalStorage();
+        renderAllTasks();
+        updatePendingCount();
+    }
+}
+
+// Eliminar tarea
+function deleteTask(taskId) {
+    tasks = tasks.filter(t => t.id !== taskId);
+    saveToLocalStorage();
+    renderAllTasks();
+    updatePendingCount();
+}
+
+// Configurar botones de filtro
+function setupFilterButtons() {
+    if (filterButtons) {
+        filterButtons.addEventListener('click', function(e) {
+            if (e.target.tagName === 'BUTTON') {
+                // Quitar clase active de todos los botones
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Agregar clase active al botón clickeado
+                e.target.classList.add('active');
+                
+                // Actualizar filtro
+                currentFilter = e.target.getAttribute('data-filter');
+                renderAllTasks();
+            }
+        });
+    }
+}
+
+// Limpiar tareas completadas
+if (clearCompletedBtn) {
+    clearCompletedBtn.addEventListener('click', function() {
+        tasks = tasks.filter(task => !task.completed);
+        saveToLocalStorage();
+        renderAllTasks();
+        updatePendingCount();
+    });
+}
+
+// Actualizar contador de tareas pendientes
+function updatePendingCount() {
+    const pending = tasks.filter(task => !task.completed).length;
+    if (pendingCount) {
+        pendingCount.textContent = pending;
+    }
+}
+
+// Iniciar aplicación
+init();
+    </script>
+</div>
+</body>
+</html>
